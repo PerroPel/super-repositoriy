@@ -1,0 +1,45 @@
+using System;
+
+class Program
+{
+    static unsafe void Main()
+    {
+        Console.WriteLine("=== Кейс 1 ===");
+        int[] numbers = { 1, 2, 3, 4, 5 };
+
+        Console.Write("До: ");
+        for (int i = 0; i < numbers.Length; i++)
+        {
+            Console.Write(numbers[i] + " ");
+        }
+        Console.WriteLine();
+
+        fixed (int* p = numbers)
+        {
+            for (int i = 0; i < numbers.Length; i++)
+            {
+                *(p + i) += 10;
+            }
+        }
+
+        Console.Write("После: ");
+        for (int i = 0; i < numbers.Length; i++)
+        {
+            Console.Write(numbers[i] + " ");
+        }
+        Console.WriteLine();
+
+        Console.WriteLine("\n=== Кейс 2 ===");
+        int x = 50;
+        int* ptr = &x;
+        int** pp = &ptr;
+
+        Console.WriteLine($"Адрес x: 0x{(ulong)&x:X}");
+        Console.WriteLine($"Адрес p: 0x{(ulong)&ptr:X}");
+        Console.WriteLine($"Значение x до: {x}");
+
+        **pp = 999;
+
+        Console.WriteLine($"Значение x после изменения через **pp: {x}");
+    }
+}
