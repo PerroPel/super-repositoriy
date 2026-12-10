@@ -1,0 +1,154 @@
+using System;
+
+public class Student
+{
+    private string _studentId;
+    protected double AverageGrade;
+    internal string GroupName;
+    public string FullName { get; set; }
+
+    public Student(string fullName, string studentId, string groupName, double averageGrade)
+    {
+        FullName = fullName;
+        _studentId = studentId;
+        GroupName = groupName;
+        AverageGrade = averageGrade;
+    }
+
+    public virtual void PrintInfo()
+    {
+        Console.WriteLine($"Студент: {FullName}, группа: {GroupName}");
+    }
+
+    private bool ValidateId()
+    {
+        return !string.IsNullOrEmpty(_studentId) && _studentId.Length >= 4;
+    }
+
+    protected bool IsEligibleForScholarship()
+    {
+        return AverageGrade >= 4.5 && ValidateId();
+    }
+
+    internal void ChangeGroup(string newGroup)
+    {
+        GroupName = newGroup;
+        Console.WriteLine($"Студент {FullName} переведён в группу {GroupName}");
+    }
+
+    protected internal void UpdateGrade(double newGrade)
+    {
+        if (newGrade >= 2.0 && newGrade <= 5.0)
+        {
+            AverageGrade = newGrade;
+            Console.WriteLine($"Новый средний балл студента {FullName}: {AverageGrade}");
+        }
+    }
+}
+
+public class AdvancedStudent : Student
+{
+    public string ResearchTopic { get; set; }
+
+    public AdvancedStudent(string fullName, string studentId, string groupName, double averageGrade, string researchTopic)
+        : base(fullName, studentId, groupName, averageGrade)
+    {
+        ResearchTopic = researchTopic;
+    }
+
+    public override void PrintInfo()
+    {
+        base.PrintInfo();
+        Console.WriteLine($"Тема научной работы: {ResearchTopic}, средний балл: {AverageGrade}");
+    }
+
+    public void CheckScholarshipStatus()
+    {
+        if (IsEligibleForScholarship())
+        {
+            Console.WriteLine($"{FullName}: стипендия назначена (балл: {AverageGrade})");
+        }
+        else
+        {
+            Console.WriteLine($"{FullName}: стипендия не назначена");
+        }
+    }
+}
+
+public class StudentManager
+{
+    public void TransferStudent(Student student, string targetGroup)
+    {
+        Console.WriteLine($"Текущая группа: {student.GroupName}");
+        student.ChangeGroup(targetGroup);
+    }
+
+    public void SetExamResult(Student student, double grade)
+    {
+        student.UpdateGrade(grade);
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Ввод данных обычного студента ===");
+        Console.Write("ФИО: ");
+        string name1 = Console.ReadLine();
+
+        Console.Write("Номер студенческого (минимум 4 символа): ");
+        string id1 = Console.ReadLine();
+
+        Console.Write("Группа: ");
+        string group1 = Console.ReadLine();
+
+        double grade1 = ReadGrade("Средний балл (от 2,0 до 5,0): ");
+
+        Console.WriteLine("\n=== Ввод данных продвинутого студента ===");
+        Console.Write("ФИО: ");
+        string name2 = Console.ReadLine();
+
+        Console.Write("Номер студенческого (минимум 4 символа): ");
+        string id2 = Console.ReadLine();
+
+        Console.Write("Группа: ");
+        string group2 = Console.ReadLine();
+
+        double grade2 = ReadGrade("Средний балл (от 2,0 до 5,0): ");
+
+        Console.Write("Тема научной работы: ");
+        string topic = Console.ReadLine();
+
+        Student student = new Student(name1, id1, group1, grade1);
+        AdvancedStudent advStudent = new AdvancedStudent(name2, id2, group2, grade2, topic);
+        StudentManager manager = new StudentManager();
+
+        Console.WriteLine("\n=== Результат работы программы ===");
+        student.PrintInfo();
+        advStudent.PrintInfo();
+        advStudent.CheckScholarshipStatus();
+
+        Console.Write($"\nВведите новую группу для перевода студента {student.FullName}: ");
+        string newGroup = Console.ReadLine();
+        manager.TransferStudent(student, newGroup);
+
+        double newGrade = ReadGrade($"Введите новый средний балл для студента {student.FullName}: ");
+        manager.SetExamResult(student, newGrade);
+    }
+
+    static double ReadGrade(string prompt)
+    {
+        double grade;
+        while (true)
+        {
+            Console.Write(prompt);
+            string input = Console.ReadLine()?.Replace('.', ',');
+            if (double.TryParse(input, out grade) && grade >= 2.0 && grade <= 5.0)
+            {
+                return grade;
+            }
+            Console.WriteLine("Ошибка! Введите число от 2,0 до 5,0.");
+        }
+    }
+}
